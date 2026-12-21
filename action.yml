@@ -1,0 +1,45 @@
+name: 'Send Email'
+description: >-
+  Send an email through SMTP using inline subject/body inputs or a pre-built
+  .eml file. Works great in scheduled (cron) workflows.
+author: 'worm-holes'
+branding:
+  icon: 'mail'
+  color: 'blue'
+
+inputs:
+  smtp_password:
+    description: 'SMTP authorization code / password. Always pass it through a GitHub secret.'
+    required: true
+  from:
+    description: 'Sender email address. Optional when eml_path is set and the .eml has a From header.'
+    required: false
+  to:
+    description: 'Receiver email address. Optional when eml_path is set and the .eml has a To header.'
+    required: false
+  subject:
+    description: 'Email subject. Ignored when eml_path is set.'
+    required: false
+  body:
+    description: 'Email body text. Ignored when eml_path or body_file is set.'
+    required: false
+  body_file:
+    description: 'Path to a file whose contents are used as the email body. Ignored when eml_path is set.'
+    required: false
+  eml_path:
+    description: >-
+      Path to a pre-built .eml file. When set, the message (and missing
+      from/to addresses) are read from this file instead of subject/body.
+    required: false
+  smtp_server:
+    description: 'SMTP server host.'
+    required: false
+    default: 'smtp.qq.com'
+  smtp_port:
+    description: 'SMTP server port.'
+    required: false
+    default: '465'
+
+runs:
+  using: 'docker'
+  image: 'Dockerfile'
