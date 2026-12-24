@@ -4,19 +4,22 @@ A GitHub Action that sends emails through SMTP (QQ Mail by default). It can buil
 message from `subject` / `body` inputs, or send a pre-built `.eml` file — which makes it
 a great fit for **scheduled (cron) workflows** that send periodic emails.
 
+It is a **composite action** (no Docker): it runs Python 3 directly on the runner, which
+is preinstalled on all GitHub-hosted runners.
+
 ## Inputs
 
-| Input           | Required | Default       | Description                                                                                                               |
-| --------------- | -------- | ------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| `smtp_password` | yes      | —             | SMTP authorization code / password. **Always pass it through a GitHub secret.**                                           |
-| `from`          | no*      | —             | Sender email address. `*` Optional when `eml_path` is set and the `.eml` has a `From` header.                             |
-| `to`            | no*      | —             | Receiver email address. `*` Optional when `eml_path` is set and the `.eml` has a `To` header.                             |
-| `subject`       | no       | —             | Email subject. Ignored when `eml_path` is set.                                                                            |
-| `body`          | no       | —             | Email body text. Ignored when `eml_path` or `body_file` is set.                                                           |
-| `body_file`     | no       | —             | Path to a file whose contents are used as the email body. Ignored when `eml_path` is set.                                 |
-| `eml_path`      | no       | —             | Path to a pre-built `.eml` file. When set, the message is sent as-is and missing `from` / `to` are read from its headers. |
-| `smtp_server`   | no       | `smtp.qq.com` | SMTP server host.                                                                                                         |
-| `smtp_port`     | no       | `465`         | SMTP server port (SSL).                                                                                                   |
+| Input         | Required | Default       | Description                                                                                                               |
+| ------------- | -------- | ------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `smtp_pass`   | yes      | —             | SMTP authorization code / password. **Always pass it through a GitHub secret.**                                           |
+| `from`        | no*      | —             | Sender email address. `*` Optional when `eml_path` is set and the `.eml` has a `From` header.                             |
+| `to`          | no*      | —             | Receiver email address. `*` Optional when `eml_path` is set and the `.eml` has a `To` header.                             |
+| `subject`     | no       | —             | Email subject. Ignored when `eml_path` is set.                                                                            |
+| `body`        | no       | —             | Email body text. Ignored when `eml_path` or `body_file` is set.                                                           |
+| `body_file`   | no       | —             | Path to a file whose contents are used as the email body. Ignored when `eml_path` is set.                                 |
+| `eml_path`    | no       | —             | Path to a pre-built `.eml` file. When set, the message is sent as-is and missing `from` / `to` are read from its headers. |
+| `smtp_server` | no       | `smtp.qq.com` | SMTP server host.                                                                                                         |
+| `smtp_port`   | no       | `465`         | SMTP server port (SSL).                                                                                                   |
 
 At least one of `subject` / `body` / `body_file` / `eml_path` must be provided.
 
@@ -44,7 +47,7 @@ jobs:
       - name: Send scheduled email
         uses: worm-holes/send-email-action@main
         with:
-          smtp_password: ${{ secrets.SMTP_PASSWORD }}
+          smtp_pass: ${{ secrets.SMTP_PASSWORD }}
           from: ${{ secrets.SENDER_EMAIL }}
           to: receiver@example.com
           subject: 'Daily reminder'
@@ -73,7 +76,7 @@ jobs:
       - name: Send .eml email
         uses: worm-holes/send-email-action@main
         with:
-          smtp_password: ${{ secrets.SMTP_PASSWORD }}
+          smtp_pass: ${{ secrets.SMTP_PASSWORD }}
           eml_path: .github/crab.eml
 ```
 
@@ -94,7 +97,7 @@ jobs:
       - name: Send report
         uses: worm-holes/send-email-action@main
         with:
-          smtp_password: ${{ secrets.SMTP_PASSWORD }}
+          smtp_pass: ${{ secrets.SMTP_PASSWORD }}
           from: ${{ secrets.SENDER_EMAIL }}
           to: receiver@example.com
           subject: 'Daily report'

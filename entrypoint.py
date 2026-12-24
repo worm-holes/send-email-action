@@ -15,7 +15,7 @@ def main() -> None:
 
     try:
         send_email(
-            smtp=input_value("smtp_password"),
+            smtp=input_value("smtp_pass"),
             email=input_value("from"),
             to=input_value("to"),
             subject=input_value("subject"),
