@@ -14,7 +14,7 @@ def bare_addresses(header_value: str):
     return [addr for _, addr in getaddresses([header_value]) if addr]
 
 
-def unwrap_quoted_content(msg) -> None:
+def unwrap_quoted_content(msg: EmailMessage) -> None:
     """Strip <blockquote> wrappers from HTML parts so mail clients render the
     content as a normal body instead of a collapsible quoted section."""
     for part in msg.walk():
@@ -22,6 +22,7 @@ def unwrap_quoted_content(msg) -> None:
             payload = part.get_payload(decode=True)
             if not payload:
                 continue
+
             charset = part.get_content_charset() or "utf-8"
             html = payload.decode(charset, "replace")
             html = _BLOCKQUOTE_TAGS.sub("", html)
@@ -45,7 +46,9 @@ def send_email(
             email = (bare_addresses(str(msg["From"])) or [None])[0]
         if not to:
             to = ", ".join(bare_addresses(str(msg["To"])))
+
         unwrap_quoted_content(msg)
+
     else:
         msg = EmailMessage()
         msg["From"] = email
@@ -57,6 +60,7 @@ def send_email(
         raise ValueError(
             "smtp password, sender (--email/from) and receiver (--to/to) are required"
         )
+
     if not eml_path and not (subject or body):
         raise ValueError("subject/body (or a pre-built --eml file) are required")
 
@@ -103,7 +107,6 @@ if __name__ == "__main__":
     parser.add_argument("--smtp-server", default="smtp.qq.com", help="SMTP server host")
     parser.add_argument("--smtp-port", type=int, default=465, help="SMTP server port")
     args = parser.parse_args()
-
     body = args.body
     if args.body_file:
         with open(args.body_file, encoding="utf-8") as f:
@@ -120,5 +123,6 @@ if __name__ == "__main__":
             smtp_server=args.smtp_server,
             smtp_port=args.smtp_port,
         )
+
     except ValueError as e:
         parser.error(str(e))
