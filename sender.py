@@ -1,14 +1,31 @@
 import argparse
+import re
 import smtplib
 from email.message import EmailMessage
 from email.parser import BytesParser
 from email.policy import default
 from email.utils import getaddresses
 
+_BLOCKQUOTE_TAGS = re.compile(r"</?blockquote\b[^>]*>", re.IGNORECASE)
+
 
 def bare_addresses(header_value: str):
     """Extract bare email addresses from a From/To/CC header value."""
     return [addr for _, addr in getaddresses([header_value]) if addr]
+
+
+def unwrap_quoted_content(msg) -> None:
+    """Strip <blockquote> wrappers from HTML parts so mail clients render the
+    content as a normal body instead of a collapsible quoted section."""
+    for part in msg.walk():
+        if part.get_content_type() == "text/html" and not part.is_multipart():
+            payload = part.get_payload(decode=True)
+            if not payload:
+                continue
+            charset = part.get_content_charset() or "utf-8"
+            html = payload.decode(charset, "replace")
+            html = _BLOCKQUOTE_TAGS.sub("", html)
+            part.set_content(html, subtype="html", charset="utf-8")
 
 
 def send_email(
@@ -28,6 +45,7 @@ def send_email(
             email = (bare_addresses(str(msg["From"])) or [None])[0]
         if not to:
             to = ", ".join(bare_addresses(str(msg["To"])))
+        unwrap_quoted_content(msg)
     else:
         msg = EmailMessage()
         msg["From"] = email
