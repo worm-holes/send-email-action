@@ -1,10 +1,10 @@
-import argparse
 import re
 import smtplib
-from email.message import EmailMessage
+import argparse
 from email.parser import BytesParser
-from email.policy import default
+from email.message import EmailMessage
 from email.utils import getaddresses
+from email.policy import default
 
 _BLOCKQUOTE_TAGS = re.compile(r"</?blockquote\b[^>]*>", re.IGNORECASE)
 
@@ -61,7 +61,7 @@ def send_email(
         raise ValueError("subject/body (or a pre-built --eml file) are required")
 
     recipients = []
-    for addr in [email] + bare_addresses(to):
+    for addr in bare_addresses(to):
         if addr not in recipients:
             recipients.append(addr)
 
